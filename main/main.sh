@@ -12,14 +12,10 @@ source ../DDLOptions/listDB.sh
 
 
 create_db "$1"
-drop_db "$1"
 connect_db "$1"
-drop_db "$1"
-create_db "$1"
 create_table "$2"
-create_table "$3"
 list_tables 
-drop_table "$2"
-create_table "$2"
 list_dbs
 list_tables
+drop_db "$1"
+create_table "$2"
