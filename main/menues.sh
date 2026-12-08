@@ -19,15 +19,17 @@ database_menu() {
 }
 
 field_type_menu() {
-  select _ in "${TYPES[@]}"; do
+  local -n type=$1
+  shift
+  local choice
+
+  select choice in "${TYPES[@]}"; do
     case $REPLY in 
-      [1-2])  echo "${TYPES[$REPLY - 1]}"
+      [1-2])  type="$choice"
               break ;;
       *)      echo "$ERR_BAD_OPTION $REPLY" >&2;;
     esac
   done
-
-  echo "$type"
 }
 
 primary_key_selection_menu() {

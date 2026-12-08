@@ -50,10 +50,11 @@ word_record_count() {
 
 # the < <() is process substitution, feeds the oputput of cut to fields
 grab_fields() {
-  local -n _out="$1" #alias
+  local -n _out=$1 #alias
+  shift
   local -a fields
 
-  mapfile -t fields < <(cut -d'|' -f1 "$RUN_DIR/$CURR_DB/.$2.schema")
+  mapfile -t fields < <(cut -d'|' -f1 "$RUN_DIR/$CURR_DB/.$1.schema")
   _out=("${fields[@]}")
 }
 

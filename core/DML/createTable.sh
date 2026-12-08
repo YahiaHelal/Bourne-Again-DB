@@ -26,9 +26,11 @@ create_table() {
     local fieldType
     
     read -p "Enter field name: " fieldName
-    fieldType=$(field_type_menu)
-    
-    echo "$fieldName|$fieldType" >> "$baseDir/.$tableName.schemaF"
+    field_type_menu fieldType
+
+    echo "DEBUG: $fieldType"
+    echo "$fieldName|$fieldType" >> "$baseDir/.$tableName.schema"
+  
   done
   
   local -a outFields
@@ -37,10 +39,10 @@ create_table() {
 
   local line
   primary_key_selection_menu line "${outFields[@]}" #BUG: line is empty for some reason
-  echo "DEBUG: $line"
+  # echo "DEBUG: $line"
 
-  if ! add_constraint "$line" "pk" "$tableName"; then
-    rm -rf "$RUN_DIR/$CURR_DB/$tableName"
+  if ! add_constraint "$line" "pk" ".$tableName.schema"; then
+    rm -rf "$RUN_DIR/$CURR_DB/$tableName" "$RUN_DIR/$CURR_DB/.$tableName.schema"
 
   else
     echo "Table: $1 created successfully" >&2

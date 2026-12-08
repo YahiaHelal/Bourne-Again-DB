@@ -11,8 +11,11 @@ add_constraint() {
   fi
 
   local lineNumber="$1"
-  local constraint="${2,,}"
-  local fileName="$3"
+  shift
+  local constraint="${1,,}"
+  shift
+  local fileName="$1"
+  shift
 
   echo "DEBUG: $lineNumber $constraint $fileName" >&2
 
