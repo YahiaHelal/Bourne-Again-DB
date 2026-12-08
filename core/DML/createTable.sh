@@ -7,16 +7,43 @@ create_table() {
     return 1
   fi
 
-  if ! connected; then
-    echo ERR_NOT_CONNECTED
+  local tableName="$1"
+  local baseDir="$RUN_DIR/$CURR_DB"
+  touch "$baseDir/$tableName"
+  touch "$baseDir/.$tableName.schema"
+
+
+  local numberOfFields
+  read -p "Enter number of fields you want insdie $1: " numberOfFields
+  
+  if ! is_number "$numberOfFields"; then
+    echo "$ERR_NOT_NUMBER $numberOfFields" >&2
     return 1
   fi
 
-  if file_exists "$RUN_DIR/$CURR_DB/$1"; then
-    echo "Table with this name already exists"
-    return 1
+  for ((i=0; i<numberOfFields; i++)); do
+    local fieldName
+    local fieldType
+    
+    read -p "Enter field name: " fieldName
+    fieldType=$(field_type_menu)
+    
+    echo "$fieldName|$fieldType" >> "$baseDir/.$tableName.schemaF"
+  done
+  
+  local -a outFields
+  grab_fields outFields $tableName
+
+
+  local line
+  primary_key_selection_menu line "${outFields[@]}" #BUG: line is empty for some reason
+  echo "DEBUG: $line"
+
+  if ! add_constraint "$line" "pk" "$tableName"; then
+    rm -rf "$RUN_DIR/$CURR_DB/$tableName"
+
+  else
+    echo "Table: $1 created successfully" >&2
   fi
-   
-  touch "$RUN_DIR/$CURR_DB/$1"
-  echo "Table: $1 created successfully"
+
 }
