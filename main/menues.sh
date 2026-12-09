@@ -66,3 +66,52 @@ table_selection_menu() {
     fi
   done
 }
+
+constraint_selection_menu() {
+    local -n result=$1
+    local constraint="$2"
+    shift 2
+
+    local -a tableFields=("$@")
+    local -a selections
+    local input field valid
+
+    result=()
+
+    echo
+    echo "Select fields for the '$constraint' constraint:"
+    echo
+
+    for i in "${!tableFields[@]}"; do
+        printf "  %d) %s\n" "$((i + 1))" "${tableFields[i]}"
+    done
+
+    echo
+
+    while true; do
+        read -rp "Enter comma-separated field numbers (or Enter to skip): " input
+
+        [[ -z "$input" ]] && return 0
+
+        IFS=',' read -ra selections <<< "$input"
+        trim_whitespace_array selections
+
+        valid=1
+
+        for field in "${selections[@]}"; do
+            if ! is_number "$field" || 
+                (( field < 1 || field > ${#tableFields[@]} )); then
+                echo "$ERR_BAD_OPTION: $field" >&2
+                valid=0
+                break
+            fi
+        done
+
+        if (( valid )); then
+            result=("${selections[@]}")
+            return 0
+        fi
+
+        echo "Please try again."
+    done
+}

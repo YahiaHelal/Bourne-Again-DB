@@ -37,6 +37,28 @@ create_table() {
   grab_fields outFields $tableName
 
 
+  local line
+  local -a selected_fields
+
+  primary_key_selection_menu line "${outFields[@]}"
+
+  if ! add_constraint "$line" "pk" "$tableName"; then
+      rm -f "$baseDir/$tableName" "$baseDir/.$tableName.schema"
+      return 1
+  fi
 
 
+  constraint_selection_menu selected_fields "uniq" "${outFields[@]}"
+
+  for line in "${selected_fields[@]}"; do
+      add_constraint "$line" "uniq" "$tableName" || return 1
+  done
+
+  constraint_selection_menu selected_fields "nn" "${outFields[@]}"
+
+  for line in "${selected_fields[@]}"; do
+      add_constraint "$line" "nn" "$tableName" || return 1
+  done
+
+  echo "Table: $tableName created successfully" >&2
 }

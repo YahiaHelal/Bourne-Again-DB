@@ -27,11 +27,11 @@ is_number() {
 
 is_string() {
   if [[ "$#" -ne 1 ]]; then
-    echo "str(value): got no arguments"
-    return 1
-  fi 
-  
-  [[ $1 =~ [a-zA-Z] ]]
+      echo "str(value): expected 1 argument" >&2
+      return 1
+  fi
+
+  [[ ${#1} -ge 2 && ${1:0:1} == '"' && ${1: -1} == '"' ]]
 }
 
 # pk validation
@@ -102,16 +102,14 @@ grab_tables() {
   done < <(find "$table_dir" -maxdepth 1 -type f ! -name '.*' -print0)
 }
 
-
 display_table_metadata() {
     local table_name="$1"
     local table_schema="$RUN_DIR/$CURR_DB/.$1.schema"
 
     local col_width=20
     local type_width=14
-    local constraint_width=20
+    local constraint_width=30
 
-    # Generate border dynamically
     local border
     printf -v border '+%*s+%*s+%*s+' \
         $((col_width + 2)) "" \
@@ -131,29 +129,43 @@ display_table_metadata() {
         "$constraint_width" "Constraint"
     printf '%s\n' "$border"
 
-    while IFS='|' read -r name type constraint; do
-
+    while IFS='|' read -ra fields; do
+        name="${fields[0]}"
+        type="${fields[1]}"
+        constraints=("${fields[@]:2}")
+        
         case "$type" in
             str) type="STRING" ;;
             num) type="NUMBER" ;;
         esac
 
-        case "$constraint" in
-            pk) constraint="PRIMARY KEY" ;;
-            *)  constraint="-" ;;
-        esac
+        local formatted_constraints=""
+
+        if ((${#constraints[@]})); then
+            for constraint in "${constraints[@]}"; do
+                case "$constraint" in
+                    pk)   constraint="PRIMARY KEY" ;;
+                    uniq) constraint="UNIQUE" ;;
+                    nn)   constraint="NOT NULL" ;;
+                esac
+
+                [[ -n "$formatted_constraints" ]] && formatted_constraints+=", "
+                formatted_constraints+="$constraint"
+            done
+        else
+            formatted_constraints="-"
+        fi
 
         printf "| %-*s | %-*s | %-*s |\n" \
             "$col_width" "$name" \
             "$type_width" "$type" \
-            "$constraint_width" "$constraint"
+            "$constraint_width" "$formatted_constraints"
 
     done < "$table_schema"
 
     printf '%s\n' "$border"
     echo
 }
-
 
 trim_whitespace_array() {
   if [[ "$#" -ne 1 ]]; then
@@ -167,4 +179,14 @@ trim_whitespace_array() {
       arr[i]="${arr[i]#"${arr[i]%%[![:space:]]*}"}"
       arr[i]="${arr[i]%"${arr[i]##*[![:space:]]}"}"
   done
+}
+
+parse_csv_values() {
+    local -n result=$1
+    local input="$2"
+    local -a parsed
+
+    IFS=',' read -ra parsed <<< "${input},__CSV_END__"
+
+    result=("${parsed[@]:0:${#parsed[@]}-1}")
 }

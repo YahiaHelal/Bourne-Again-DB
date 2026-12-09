@@ -1,64 +1,49 @@
 #!/bin/bash
 
-# takes (table, arr of values)
-# user should enter values commaa separated (csv)
-# validate each value aginst it's corresponding constraint (line numebr)
-# if valid insert, otherwise ignore
-
 insert_into_table() {
-  local table="$1"
-  local table_schema="$RUN_DIR/$CURR_DB/.$table.schema"
+    local table="$1"
+    local table_file="$RUN_DIR/$CURR_DB/$table"
+    local table_schema="$RUN_DIR/$CURR_DB/.$table.schema"
 
-  local input
-  local -a values
-  local -a fields_types
-  local -i fields_count
-  local -i pk_field_number
-  local -i pk_index
+    local input
+    local -a values
+    local -a fields_types
+    local -i fields_count
 
+    fields_count=$(wc -l < "$table_schema")
 
-  fields_count=$(wc -l < "$table_schema")
-  
-  pk_field_number=$(grab_pk_field_number "$table")
-  
-  grab_field_types fields_types "$table"
-  
-  
-  echo
-  echo "Enter records using comma-separated values."
-  echo "Enter 'q' to quit."
-  echo
-  echo "Example: ahmed, 1"
-  echo
+    grab_field_types fields_types "$table"
 
-  while true; do
-      read -rp "> " input
+    echo
+    echo "Enter records using comma-separated values."
+    echo "String values must be enclosed in double quotes."
+    echo "Empty fields represent NULL."
+    echo "Enter 'q' to quit."
+    echo
+    echo 'Example: "ahmed", 1, , "developer"'
+    echo
 
-      [[ "$input" == "q" ]] && break
+    while true; do
+        read -rp "> " input
 
-      IFS=',' read -ra values <<< "$input"
-      
-      [[ "${#values[@]}" -ne fields_count ]] && {
-        echo "Expected $fields_count fields."
-        continue
-      }
-      
-      trim_whitespace_array values
+        [[ "$input" == "q" ]] && break
 
-      validate_record_types values fields_types || continue
+        parse_csv_values values "$input"
 
-       if [[ -n "$pk_field_number" ]]; then
-          pk_index=$((pk_field_number - 1))
+        if [[ "${#values[@]}" -ne "$fields_count" ]]; then
+            echo "Expected $fields_count fields."
+            continue
+        fi
 
-          if (( $(word_record_count "${values[$pk_index]}" "$table" "$pk_field_number") > 0 )); then
-              echo "Primary key already exists." >&2
-              continue
-          fi
-      fi
-    
-      local IFS=','
-      echo "${values[*]}" >> "$RUN_DIR/$CURR_DB/$table"
-      
-      echo "Record inserted successfully."
-  done
+        trim_whitespace_array values
+
+        validate_record_types values fields_types || continue
+
+        validate_record_constraints values "$table" || continue
+
+        local IFS=','
+        printf '%s\n' "${values[*]}" >> "$table_file"
+
+        echo "Record inserted successfully."
+    done
 }
