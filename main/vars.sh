@@ -26,6 +26,7 @@ DB_OPTIONS=(
               "Select From Table"
               "Delete From Table"
               "Update Table"
+              "Back"
 )
 DB_OPTIONS_DISPATCHER=(
                     "create_table_option"
@@ -35,6 +36,7 @@ DB_OPTIONS_DISPATCHER=(
                     "select_from_table_option"
                     "delete_from_table_option"
                     "delete_table_option"
+                    "back_to_main_menu"
 )
 
 
