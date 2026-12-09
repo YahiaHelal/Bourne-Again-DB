@@ -10,7 +10,7 @@ source ../core/DML/updateTable.sh
 
 create_table_option() {
   if ! connected; then
-    echo "$ERR_NOT_CONNECTED"
+    echo "$ERR_NOT_CONNECTED" >&2
     return 1
   fi
 
@@ -18,27 +18,30 @@ create_table_option() {
   read -p "Enter table name: " tableName
 
   if file_exists "$tableName"; then
-    echo "Table with this name already exists"
+    echo "Table with this name already exists" >&2
     return 1
   fi
   
+  echo >&2
   create_table $tableName
+  echo >&2
 }
 
 
 
 list_tables_option() {
   if ! connected; then
-    echo "$ERR_NOT_CONNECTED"
+    echo "$ERR_NOT_CONNECTED" >&2
     return 1
   fi
-
+  echo >&2
   list_tables
+  echo >&2
 }
 
 drop_table_option() {
   if ! connected; then
-    echo "$ERR_NOT_CONNECTED"
+    echo "$ERR_NOT_CONNECTED" >&2
     return 1
   fi
 
@@ -47,15 +50,27 @@ drop_table_option() {
   
 
    if ! file_exists "$tableName"; then
-    echo "Table: $tableName does not exist"
+    echo "Table: $tableName does not exist" >&2
     return 1
   fi
 
+  echo >&2
   drop_table $tableName
+  echo >&2
 }
 
 insert_into_table_option() {
-  echo "executing 4"
+  if ! connected; then
+    echo "$ERR_NOT_CONNECTED" >&2
+    return 1
+  fi
+
+  local choosenTable
+  table_selection_menu choosenTable
+  
+  display_table_metadata "$choosenTable"
+
+  insert_into_table "$choosenTable"
 }
 
 select_from_table_option() {
@@ -68,4 +83,8 @@ delete_from_table_option() {
 
 delete_table_option() {
   echo "executing 7"
+}
+
+back_to_main_menu() {
+  main_menu
 }

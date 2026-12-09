@@ -3,11 +3,10 @@
 
 connect_db() {
   if [[ "$#" -ne 1 ]]; then
-    echo "$#"
-    echo "Usage: $0 <database_name>"
+    echo "Usage: $0 <database_name>" >&2
     return 1
   fi
   
   CURR_DB="$1"
-  echo "Current DB: $CURR_DB"  
+  echo "Current DB: $CURR_DB" >&2  
 }

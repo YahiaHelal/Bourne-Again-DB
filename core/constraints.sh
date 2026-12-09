@@ -1,11 +1,8 @@
 #!/bin/bash
 
 
-#BUG: getting empty line_number, gets only 2 args instead of 3
 add_constraint() {
   if [[ "$#" -ne 3 ]]; then
-    # echo "DEBUG: no args: $#" >&2
-    # echo "DEBUG: no args: $1 $2 $3" >&2
     echo "Usage: $0 <line_number> <constaint> <file_name>" >&2
     return 1
   fi
@@ -14,10 +11,8 @@ add_constraint() {
   shift
   local constraint="${1,,}"
   shift
-  local fileName="$1"
+  local fileName=".$1.schema"
   shift
-
-  echo "DEBUG: $lineNumber $constraint $fileName" >&2
 
   if ! is_number $lineNumber; then
     echo $ERR_NOT_NUMBER $lineNumber >&2
@@ -74,13 +69,3 @@ is_primary_key() {
 
   [[ -n "$1" ]] && [[ $count -eq 0 ]]
 }   
-
-
-# NEXT MOVE: you can count words appearing in records now
-# example:
-# ahmed ahmed ahmed
-# ahmed
-# will return 2 since 2 ahmeds in 2 rows
-
-# you will use this function to validate the PK
-
