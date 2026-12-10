@@ -242,3 +242,80 @@ parse_conditions() {
         result["$field"]="$value"
     done
 }
+
+
+
+find_matching_records() {
+    if [[ "$#" -ne 3 ]]; then
+        echo "Usage: find_matching_records <table> <conditions_array> <result_array>" >&2
+        return 1
+    fi
+
+    local table_name="$1"
+    local -n conditions_ref=$2
+    local -n result_ref=$3
+
+    local table="$RUN_DIR/$CURR_DB/$table_name"
+    local table_schema="$RUN_DIR/$CURR_DB/.$table_name.schema"
+
+    result_ref=()
+
+    if [[ ! -f "$table" || ! -f "$table_schema" ]]; then
+        echo "$ERR_NOT_FILE $table_name" >&2
+        return 1
+    fi
+
+    local -A field_indexes=()
+    local name type rest
+    local index=0
+
+    while IFS='|' read -r name type rest; do
+        field_indexes["$name"]=$index
+        ((index += 1))
+    done < "$table_schema"
+
+    for name in "${!conditions_ref[@]}"; do
+        if [[ ! -v "field_indexes[$name]" ]]; then
+            echo "Unknown field: $name" >&2
+            return 1
+        fi
+    done
+
+    local line
+    local line_number=0
+    local value expected field_index
+    local matches
+    local -a row
+
+    while IFS= read -r line || [[ -n "$line" ]]; do
+        ((line_number += 1))
+
+        IFS=',' read -ra row <<< "${line},__ROW_END__"
+        row=("${row[@]:0:${#row[@]}-1}")
+
+        matches=1
+
+        for name in "${!conditions_ref[@]}"; do
+            field_index="${field_indexes[$name]}"
+
+            value="${row[field_index]-}"
+            expected="${conditions_ref[$name]}"
+
+            if [[ "$value" == \"*\" ]]; then
+                value="${value:1:${#value}-2}"
+            fi
+
+            if [[ "$value" != "$expected" ]]; then
+                matches=0
+                break
+            fi
+        done
+
+        if (( matches )); then
+            result_ref+=("$line_number")
+        fi
+
+    done < "$table"
+
+    return 0
+}

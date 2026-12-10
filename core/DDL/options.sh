@@ -39,7 +39,7 @@ drop_database_option() {
   drop_db $dbName
 }
 
-
+# TODO: menu of the current databases
 connect_to_db_option() {
   local dbName
   read -p "Enter db name: " dbName
