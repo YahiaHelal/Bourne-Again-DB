@@ -190,3 +190,55 @@ parse_csv_values() {
 
     result=("${parsed[@]:0:${#parsed[@]}-1}")
 }
+
+
+# Improvement: commas inside quoted strings are not yet unsupported,
+parse_conditions() {
+    if [[ "$#" -ne 2 ]]; then
+        echo "Usage: parse_conditions <result_array> <input>" >&2
+        return 1
+    fi
+
+    local -n result=$1
+    local input="$2"
+
+    local -a pairs
+    local pair field value
+
+    result=()
+
+    IFS=',' read -ra pairs <<< "$input"
+
+    for pair in "${pairs[@]}"; do
+        pair="${pair#"${pair%%[![:space:]]*}"}"
+        pair="${pair%"${pair##*[![:space:]]}"}"
+
+        if [[ "$pair" != *=* ]]; then
+            echo "Invalid condition: $pair" >&2
+            return 1
+        fi
+
+        field="${pair%%=*}"
+        value="${pair#*=}"
+
+        field="${field%"${field##*[![:space:]]}"}"
+        value="${value#"${value%%[![:space:]]*}"}"
+        value="${value%"${value##*[![:space:]]}"}"
+
+        if [[ -z "$field" ]]; then
+            echo "Empty field name in condition." >&2
+            return 1
+        fi
+
+        if [[ "$value" == \"*\" ]]; then
+            value="${value:1:${#value}-2}"
+        fi
+
+        if [[ -v "result[$field]" ]]; then
+            echo "Duplicate condition for field: $field" >&2
+            return 1
+        fi
+
+        result["$field"]="$value"
+    done
+}
