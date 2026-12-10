@@ -243,7 +243,61 @@ parse_conditions() {
     done
 }
 
+parse_assignments() {
+    if [[ "$#" -ne 2 ]]; then
+        echo "Usage: parse_assignments <result_array> <input>" >&2
+        return 1
+    fi
 
+    local -n result=$1
+    local input="$2"
+
+    local -a pairs
+    local pair field value
+
+    result=()
+
+    IFS=',' read -ra pairs <<< "$input"
+
+    for pair in "${pairs[@]}"; do
+        pair="${pair#"${pair%%[![:space:]]*}"}"
+        pair="${pair%"${pair##*[![:space:]]}"}"
+
+        if [[ "$pair" != *=* ]]; then
+            echo "Invalid assignment: $pair" >&2
+            return 1
+        fi
+
+        field="${pair%%=*}"
+        value="${pair#*=}"
+
+        field="${field%"${field##*[![:space:]]}"}"
+        value="${value#"${value%%[![:space:]]*}"}"
+        value="${value%"${value##*[![:space:]]}"}"
+
+        if [[ -z "$field" ]]; then
+            echo "Empty field name in assignment." >&2
+            return 1
+        fi
+
+        if [[ "$value" == \"* && ( ${#value} -lt 2 || "${value: -1}" != '"' ) ]]; then
+            echo "Invalid string value: $value" >&2
+            return 1
+        fi
+
+        if [[ "$value" != \"* && "${value: -1}" == '"' ]]; then
+            echo "Invalid string value: $value" >&2
+            return 1
+        fi
+
+        if [[ -v "result[$field]" ]]; then
+            echo "Duplicate assignment for field: $field" >&2
+            return 1
+        fi
+
+        result["$field"]="$value"
+    done
+}
 
 find_matching_records() {
     if [[ "$#" -ne 3 ]]; then

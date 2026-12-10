@@ -35,7 +35,7 @@ DB_OPTIONS_DISPATCHER=(
                     "insert_into_table_option"
                     "select_from_table_option"
                     "delete_from_table_option"
-                    "delete_table_option"
+                    "update_table_option"
                     "back_to_main_menu"
 )
 
