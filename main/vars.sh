@@ -56,13 +56,6 @@ CONSTRAINTS=(
   "nn"
 )
 
-VALIDATE_CONSTRAINTS=(
-  "is_pk"
-  "is_uniq"
-  "is_not_null"
-)
-
-
 ERR_BAD_OPTION="INVALID OPTION: "
 ERR_INVALID_CONSTRAINT="Invalid Constraint: "
 ERR_NOT_CONNECTED="You're not connected to any database"
