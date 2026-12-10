@@ -9,6 +9,7 @@ MAIN_MENU_OPTIONS=(
               "List Databases"
               "Connect to Database"
               "Drop Database"
+              "Quit"
 )
 
 MAIN_MENU_OPTIONS_DISPATCHER=(
@@ -36,7 +37,6 @@ DB_OPTIONS_DISPATCHER=(
                     "select_from_table_option"
                     "delete_from_table_option"
                     "update_table_option"
-                    "back_to_main_menu"
 )
 
 

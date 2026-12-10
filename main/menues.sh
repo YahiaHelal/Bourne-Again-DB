@@ -1,23 +1,32 @@
 #!/bin/bash
 
 main_menu() {
-  select _ in "${MAIN_MENU_OPTIONS[@]}"; do
-    case $REPLY in
-      [1-4]) "${MAIN_MENU_OPTIONS_DISPATCHER[$REPLY - 1]}" ;;
-      *)      echo "$ERR_BAD_OPTION $REPLY" >&2 ;;
-    esac
+  while true; do
+    select _ in "${MAIN_MENU_OPTIONS[@]}"; do
+      case $REPLY in
+        [1-4]) "${MAIN_MENU_OPTIONS_DISPATCHER[$REPLY - 1]}" ;;
+        5)     return 0 ;;
+        *)     echo "$ERR_BAD_OPTION $REPLY" >&2 ;;
+      esac
+
+      break
+    done
   done
 }
 
 database_menu() {
-   select _ in "${DB_OPTIONS[@]}"; do
-    case $REPLY in
-      [1-8]) "${DB_OPTIONS_DISPATCHER[$REPLY - 1]}";;
-      *)      echo "$ERR_BAD_OPTION $REPLY" >&2;;
-    esac
+  while true; do
+    select _ in "${DB_OPTIONS[@]}"; do
+      case $REPLY in
+        [1-7]) "${DB_OPTIONS_DISPATCHER[$REPLY - 1]}" ;;
+        8)     return 0 ;;
+        *)     echo "$ERR_BAD_OPTION $REPLY" >&2 ;;
+      esac
+
+      break
+    done
   done
 }
-
 field_type_menu() {
   local -n type=$1
   shift

@@ -24,8 +24,3 @@ source ../core/DML/update/updateTable_option.sh
 
 
 
-
-
-back_to_main_menu() {
-  main_menu
-}
